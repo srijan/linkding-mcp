@@ -57,7 +57,7 @@ Docker (HTTP, no authentication, localhost only):
 
 ```bash
 docker build -t linkding-mcp .
-docker run -p 3000:3000 \
+docker run -p 127.0.0.1:3000:3000 -e HOST=0.0.0.0 \
   -e LINKDING_URL=http://host.docker.internal:9090 \
   -e LINKDING_API_TOKEN=... \
   linkding-mcp
@@ -92,7 +92,7 @@ Do not put the token in the image.
 | `linkding_list_assets`             | `GET /api/bookmarks/<bookmark_id>/assets/`                                                   |
 | `linkding_get_asset`               | `GET /api/bookmarks/<bookmark_id>/assets/<id>/`                                              |
 | `linkding_download_asset`          | Download. Small text is returned. Binary and large files return metadata only                |
-| `linkding_upload_asset`            | `POST` multipart field `file` to `/api/bookmarks/<bookmark_id>/assets/upload/`               |
+| `linkding_upload_asset` (opt-in)   | `POST` multipart field `file` to `/api/bookmarks/<bookmark_id>/assets/upload/`               |
 | `linkding_delete_asset`            | `DELETE /api/bookmarks/<bookmark_id>/assets/<id>/`                                           |
 | `linkding_get_profile`             | `GET /api/user/profile/`                                                                     |
 
@@ -102,17 +102,19 @@ List tools return `count`, `results`, and `next` and `previous` as `{ path, offs
 
 ## Environment
 
-| Variable                 | Default                   | Role                                                                             |
-| ------------------------ | ------------------------- | -------------------------------------------------------------------------------- |
-| `LINKDING_URL`           | `https://example.invalid` | Linkding origin. No userinfo, query, or hash                                     |
-| `LINKDING_API_TOKEN`     | unset                     | Required for an upstream call. At least 8 characters. Never printed              |
-| `LINKDING_ALLOW_WRITES`  | off                       | The literal `true` enables writes. Any other value keeps the connector read-only |
-| `LINKDING_CONTACT`       | `contact@example.com`     | Contact inside the User-Agent. Must not contain the token                        |
-| `LINKDING_PER_MINUTE`    | `30`                      | Local sliding-window cap                                                         |
-| `LINKDING_CACHE_TTL_SEC` | `60`                      | TTL for successful reads. `0` disables the cache                                 |
-| `LINKDING_TIMEOUT_MS`    | `20000`                   | Upstream timeout                                                                 |
-| `MCP_TRANSPORT`          | `stdio`                   | `stdio` or `http`. `--http` forces HTTP                                          |
-| `PORT`                   | `3000`                    | HTTP listen port                                                                 |
+| Variable                       | Default                   | Role                                                                                 |
+| ------------------------------ | ------------------------- | ------------------------------------------------------------------------------------ |
+| `LINKDING_URL`                 | `https://example.invalid` | Linkding origin. No userinfo, query, or hash                                         |
+| `LINKDING_API_TOKEN`           | unset                     | Required for an upstream call. At least 8 characters. Never printed                  |
+| `LINKDING_ALLOW_WRITES`        | off                       | The literal `true` enables writes. Any other value keeps the connector read-only     |
+| `LINKDING_CONTACT`             | `contact@example.com`     | Contact inside the User-Agent. Must not contain the token                            |
+| `LINKDING_PER_MINUTE`          | `30`                      | Local sliding-window cap                                                             |
+| `LINKDING_CACHE_TTL_SEC`       | `60`                      | TTL for successful reads. `0` disables the cache                                     |
+| `LINKDING_TIMEOUT_MS`          | `20000`                   | Upstream timeout                                                                     |
+| `MCP_TRANSPORT`                | `stdio`                   | `stdio` or `http`. `--http` forces HTTP                                              |
+| `PORT`                         | `3000`                    | HTTP listen port                                                                     |
+| `HOST`                         | `127.0.0.1`               | HTTP bind address. HTTP has no auth, so widen only behind an authenticating proxy    |
+| `LINKDING_ENABLE_LOCAL_UPLOAD` | off                       | The literal `true` registers `linkding_upload_asset`, which reads server-local files |
 
 Invalid values are reported by field name and issue code. The rejected value is not included.
 

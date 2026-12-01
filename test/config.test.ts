@@ -22,6 +22,8 @@ describe("loadConfig", () => {
     expect(config.contact).toBe("contact@example.com");
     expect(config.transport).toBe("stdio");
     expect(config.port).toBe(3000);
+    expect(config.host).toBe("127.0.0.1");
+    expect(config.enableLocalUpload).toBe(false);
     expect(config.cacheTtlSec).toBe(60);
     expect(config.userAgent).toBe(`${CONNECTOR_NAME}/${CONNECTOR_VERSION} (contact@example.com)`);
   });
@@ -30,6 +32,13 @@ describe("loadConfig", () => {
     expect(loadConfig({ LINKDING_ALLOW_WRITES: "true" }, []).allowWrites).toBe(true);
     expect(loadConfig({ LINKDING_ALLOW_WRITES: "TRUE" }, []).allowWrites).toBe(false);
     expect(loadConfig({ LINKDING_ALLOW_WRITES: "1" }, []).allowWrites).toBe(false);
+  });
+
+  it("reads HOST and enables local upload only for the literal true", () => {
+    expect(loadConfig({ HOST: "0.0.0.0" }, []).host).toBe("0.0.0.0");
+    expect(loadConfig({ LINKDING_ENABLE_LOCAL_UPLOAD: "true" }, []).enableLocalUpload).toBe(true);
+    expect(loadConfig({ LINKDING_ENABLE_LOCAL_UPLOAD: "1" }, []).enableLocalUpload).toBe(false);
+    expect(() => loadConfig({ HOST: "bad host" }, [])).toThrow(ConnectorError);
   });
 
   it("lets --http override the transport", () => {

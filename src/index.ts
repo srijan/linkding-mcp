@@ -36,8 +36,10 @@ if (runtime.config.transport === "http") {
   http.on("error", (error: Error) => {
     runtime.logger.error(error.message);
   });
-  http.listen(runtime.config.port, () => {
-    runtime.logger.info(`${CONNECTOR_NAME} HTTP on :${runtime.config.port}/mcp`);
+  http.listen(runtime.config.port, runtime.config.host, () => {
+    runtime.logger.info(
+      `${CONNECTOR_NAME} HTTP on ${runtime.config.host}:${runtime.config.port}/mcp`,
+    );
   });
 } else {
   await createServer(runtime).connect(new StdioServerTransport());

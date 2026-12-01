@@ -87,10 +87,14 @@ async function call(
 describe("linkding tools", () => {
   it("publishes every tool with a description and confirm only on writes", async () => {
     const { fetchImpl } = jsonFetch(() => jsonResponse({}));
+    await withClient(fetchImpl, { LINKDING_ENABLE_LOCAL_UPLOAD: "true" }, async (client) => {
+      const all = (await client.listTools()).tools.map((tool) => tool.name).sort();
+      expect(all).toEqual(TOOL_NAMES);
+    });
     await withClient(fetchImpl, {}, async (client) => {
       const listed = await client.listTools();
       const names = listed.tools.map((tool) => tool.name).sort();
-      expect(names).toEqual(TOOL_NAMES);
+      expect(names).toEqual(TOOL_NAMES.filter((name) => name !== "linkding_upload_asset"));
       for (const tool of listed.tools) {
         expect((tool.description ?? "").trim().length).toBeGreaterThan(20);
         const schema = JSON.stringify(tool.inputSchema);
@@ -399,7 +403,8 @@ describe("linkding tools", () => {
       if (captured.method === "POST") return jsonResponse(ASSET, 201);
       return new Response(null, { status: 204 });
     });
-    await withClient(fetchImpl, { LINKDING_ALLOW_WRITES: "true" }, async (client) => {
+    const env = { LINKDING_ALLOW_WRITES: "true", LINKDING_ENABLE_LOCAL_UPLOAD: "true" };
+    await withClient(fetchImpl, env, async (client) => {
       const listed = await call(client, "linkding_list_assets", { bookmark_id: 1 });
       const got = await call(client, "linkding_get_asset", { bookmark_id: 1, asset_id: 2 });
       const downloaded = await call(client, "linkding_download_asset", {

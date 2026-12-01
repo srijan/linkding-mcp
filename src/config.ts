@@ -34,6 +34,11 @@ const EnvSchema = z.object({
     .string({ error: invalid })
     .regex(/^[0-9]+$/, { error: invalid })
     .optional(),
+  HOST: z
+    .string({ error: invalid })
+    .regex(/^[0-9A-Za-z.:-]{1,253}$/, { error: invalid })
+    .optional(),
+  LINKDING_ENABLE_LOCAL_UPLOAD: z.string({ error: invalid }).optional(),
   LINKDING_CACHE_TTL_SEC: z
     .string({ error: invalid })
     .regex(/^[0-9]+$/, { error: invalid })
@@ -49,6 +54,8 @@ export interface Config {
   contact: string;
   transport: "stdio" | "http";
   port: number;
+  host: string;
+  enableLocalUpload: boolean;
   cacheTtlSec: number;
   userAgent: string;
 }
@@ -133,6 +140,8 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Con
     LINKDING_CONTACT: read(env, "LINKDING_CONTACT"),
     MCP_TRANSPORT: read(env, "MCP_TRANSPORT"),
     PORT: read(env, "PORT"),
+    HOST: read(env, "HOST"),
+    LINKDING_ENABLE_LOCAL_UPLOAD: read(env, "LINKDING_ENABLE_LOCAL_UPLOAD"),
     LINKDING_CACHE_TTL_SEC: read(env, "LINKDING_CACHE_TTL_SEC"),
   });
   if (!parsed.success) {
@@ -171,6 +180,11 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Con
     contact,
     transport,
     port: boundedInt(data.PORT, 3000, 1, 65_535, "PORT"),
+    // HTTP mode has no authentication, so it binds loopback unless told otherwise.
+    host: data.HOST ?? "127.0.0.1",
+    // linkding_upload_asset reads an arbitrary path on the server's filesystem.
+    // That only makes sense for a local stdio client, so it is opt-in.
+    enableLocalUpload: data.LINKDING_ENABLE_LOCAL_UPLOAD === "true",
     cacheTtlSec: boundedInt(data.LINKDING_CACHE_TTL_SEC, 60, 0, 86_400, "LINKDING_CACHE_TTL_SEC"),
     userAgent,
   };

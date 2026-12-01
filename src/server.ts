@@ -305,15 +305,17 @@ export function createServer(runtime: Runtime): McpServer {
     READ_ONLY_REMOTE,
     (args) => downloadAsset(runtime, args),
   );
-  publish(
-    server,
-    ctx,
-    "linkding_upload_asset",
-    "Upload a local file as a bookmark asset. POST multipart field file to /api/bookmarks/<bookmark_id>/assets/upload/. Omit confirm for a dry-run that names the file and its size.",
-    uploadAssetInput,
-    WRITE_NON_IDEMPOTENT,
-    (args) => uploadAsset(runtime, args),
-  );
+  if (runtime.config.enableLocalUpload) {
+    publish(
+      server,
+      ctx,
+      "linkding_upload_asset",
+      "Upload a local file as a bookmark asset. POST multipart field file to /api/bookmarks/<bookmark_id>/assets/upload/. Omit confirm for a dry-run that names the file and its size.",
+      uploadAssetInput,
+      WRITE_NON_IDEMPOTENT,
+      (args) => uploadAsset(runtime, args),
+    );
+  }
   publish(
     server,
     ctx,
